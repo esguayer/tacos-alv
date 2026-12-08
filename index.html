@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tacos ALV · Tarjeta de sellos</title>
+<meta name="description" content="Tarjeta de sellos para clientes frecuentes de Tacos ALV.">
+<meta name="theme-color" content="#D6145F">
+<meta name="robots" content="noindex">
+<link rel="manifest" id="manifiesto" href="manifest.webmanifest">
+<link rel="icon" href="img/icono-64.png" type="image/png">
+<link rel="apple-touch-icon" href="img/icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tacos ALV">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="vendor/qrcode.js" defer></script>
+<style>
+:root{
+  --navy:#0E1F4D; --azul:#1B2F8F; --magenta:#D6145F; --vino:#A80C4A; --morado:#6B1C6E;
+  --rosa:#F9ACCC; --rosa2:#FCE4EE; --crema:#FFF8F0; --crema2:#F6EADF; --dorado:#F7C431;
+  --texto:#0E1F4D; --suave:#5B6483; --linea:#EEDCD3; --ok:#14804A;
+  --sombra:0 10px 30px -12px rgba(14,31,77,.35);
+  --r:18px;
+  font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--crema);color:var(--texto)}
+body{min-height:100dvh;-webkit-tap-highlight-color:transparent;
+  background:
+    radial-gradient(120% 60% at 110% -10%, rgba(214,20,95,.16), transparent 60%),
+    radial-gradient(90% 50% at -20% 110%, rgba(214,20,95,.12), transparent 60%),
+    var(--crema);}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.envoltura{max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
+.vista{animation:entra .25s ease}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── botones ── */
+.btn{text-decoration:none;border:0;border-radius:14px;padding:14px 18px;font-weight:800;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s,filter .15s,opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-pri{background:var(--magenta);color:#fff;box-shadow:0 8px 18px -8px rgba(214,20,95,.8)}
+.btn-pri:hover:not(:disabled){filter:brightness(1.06)}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-oro{background:linear-gradient(135deg,#FFD95A,#F2A900);color:var(--navy);box-shadow:0 8px 18px -8px rgba(242,169,0,.9)}
+.btn-sec{background:#fff;color:var(--navy);border:2px solid var(--linea)}
+.btn-sec:hover{border-color:var(--rosa)}
+.btn-peligro{background:#fff;color:#B42318;border:2px solid #F4C7C3}
+.btn-ancho{width:100%}
+.btn-grande{padding:18px;font-size:19px;border-radius:16px}
+.btn-icono{background:transparent;border:0;padding:8px;border-radius:12px;color:var(--navy);display:inline-flex}
+.btn-icono:hover{background:rgba(14,31,77,.06)}
+.btn svg,.btn-icono svg{width:22px;height:22px;flex:none}
+
+/* ── campos ── */
+label.campo{display:block;margin:0 0 14px}
+label.campo span{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+label.campo small{display:block;color:var(--suave);font-size:12.5px;margin-top:5px}
+input.txt,textarea.txt{width:100%;padding:13px 14px;border:2px solid var(--linea);border-radius:12px;background:#fff;font-size:16px;outline:none;transition:border-color .15s}
+input.txt:focus,textarea.txt:focus{border-color:var(--magenta)}
+textarea.txt{resize:vertical;min-height:64px}
+.error{color:#B42318;font-weight:600;font-size:14px;min-height:20px;margin:4px 0 8px}
+
+/* ── logo y portada ── */
+.logo{display:block;margin:0 auto;width:150px;height:auto}
+.logo-chico{width:46px;height:46px;object-fit:contain}
+.titulo{font-weight:900;font-size:30px;text-align:center;margin:8px 0 2px;letter-spacing:-.5px}
+.subrayado{display:block;width:120px;height:6px;margin:6px auto 0;border-radius:6px;background:var(--magenta);transform:rotate(-1.5deg)}
+.centro{text-align:center}
+.suave{color:var(--suave)}
+.panel{background:#fff;border-radius:var(--r);padding:20px;box-shadow:var(--sombra)}
+
+/* ── tarjeta de sellos (igual a la tarjeta impresa) ── */
+.tarjeta{border-radius:22px;overflow:hidden;box-shadow:0 18px 40px -18px rgba(14,31,77,.55),0 2px 0 rgba(0,0,0,.03);background:#fff;user-select:none;position:relative}
+.t-top{display:flex;align-items:center;gap:10px;background:#FAD1E1;padding:10px 16px}
+.t-top img{width:42px;height:42px;object-fit:contain}
+.t-top b{font-weight:800;font-size:17px;flex:1}
+.t-cont{text-align:right;line-height:1}
+.t-cont small{display:block;font-weight:800;font-size:10.5px;letter-spacing:1.5px}
+.t-cont strong{font-weight:900;font-size:22px}
+.t-mid{background:linear-gradient(115deg,var(--magenta) 0%,#C80F58 55%,var(--vino) 100%);padding:16px 16px 18px;position:relative;overflow:hidden}
+.t-mid::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.07)}
+.t-lema{font-family:Oswald,Impact,"Arial Narrow",sans-serif;text-transform:uppercase;line-height:.92;margin-bottom:12px}
+.t-lema .v1{color:#FFE7C4;font-size:30px;display:block}
+.t-lema .v2{color:var(--navy);font-size:30px;display:inline-block}
+.t-lema .v3{display:inline-block;background:#FFF1DA;color:var(--magenta);font-size:22px;padding:2px 8px 0;margin-left:6px;transform:rotate(-4deg) translateY(-3px);border-radius:3px}
+.t-lema em{display:block;font-family:Montserrat,sans-serif;text-transform:none;font-style:normal;font-weight:700;font-size:12px;color:#fff;background:var(--navy);padding:6px 10px;margin-top:10px;width:max-content;max-width:100%;transform:rotate(-1deg);clip-path:polygon(0 8%,100% 0,98% 100%,1% 92%)}
+.t-sellos{container-type:inline-size;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;position:relative;z-index:1}
+.sello{min-width:0;aspect-ratio:1;border-radius:50%;background:var(--rosa);border:3px solid rgba(255,255,255,.75);display:grid;place-items:center;position:relative;color:var(--magenta)}
+.sello .num{font-weight:800;color:rgba(168,12,74,.45);font-size:15px}
+.sello.lleno{background:#fff;border-color:#fff;box-shadow:0 4px 10px -4px rgba(0,0,0,.35)}
+.sello.lleno svg{width:74%;height:74%;transform:rotate(-12deg)}
+.sello.nuevo{animation:sellar .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes sellar{0%{transform:scale(2.2) rotate(-25deg);opacity:0}60%{opacity:1}100%{transform:none}}
+.sello.premio{background:var(--vino);border-color:rgba(255,255,255,.9);color:#fff;text-align:center;font-weight:800;font-size:clamp(9px,3.7cqi,13px);line-height:1.05;padding:4px}
+.sello.premio .estrella{position:absolute;top:-9px;left:-6px;width:26px;height:26px;border-radius:50%;background:var(--dorado);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.sello.premio .estrella svg{width:16px;height:16px;fill:#fff}
+.sello.premio.lleno{background:linear-gradient(135deg,#FFE27A,#F2A900);color:var(--navy);animation:brilla 1.6s ease-in-out infinite}
+@keyframes brilla{0%,100%{box-shadow:0 0 0 0 rgba(255,214,90,.9)}50%{box-shadow:0 0 0 9px rgba(255,214,90,0)}}
+.t-pie{background:#FFF1DA;display:flex;justify-content:center;gap:7px;flex-wrap:wrap;padding:9px 10px;font-weight:800;font-size:9.5px;letter-spacing:.8px;text-transform:uppercase}
+.t-pie span:nth-child(2){color:var(--magenta)}
+.t-pie i{color:var(--rosa);font-style:normal}
+
+/* ── vista del cliente ── */
+.saludo{font-weight:900;font-size:26px;text-align:center;margin:18px 0 14px}
+.estado{margin:18px 0;text-align:center;font-weight:700;font-size:17px}
+.estado b{color:var(--magenta)}
+.barra{height:12px;background:var(--rosa2);border-radius:12px;overflow:hidden;margin:10px auto 0;max-width:320px}
+.barra div{height:100%;background:linear-gradient(90deg,var(--magenta),var(--morado));border-radius:12px;transition:width .6s ease}
+.ganado{background:linear-gradient(135deg,var(--navy),#22348A);color:#fff;border-radius:var(--r);padding:20px;text-align:center;position:relative;overflow:hidden;box-shadow:var(--sombra);margin:18px 0}
+.ganado h2{margin:4px 0 6px;font-weight:900;font-size:26px}
+.ganado h2 span{color:var(--dorado)}
+.ganado p{margin:0;font-weight:600;opacity:.92}
+.confeti{position:absolute;inset:0;pointer-events:none;z-index:0}
+.ganado>:not(.confeti){position:relative;z-index:1;text-shadow:0 0 3px var(--navy),0 2px 8px var(--navy)}
+.confeti i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:cae 2.6s linear infinite;opacity:.9}
+@keyframes cae{to{transform:translateY(230px) rotate(540deg)}}
+.info{display:grid;gap:10px;margin-top:18px}
+.info .fila{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:14px;padding:13px 14px;border:1px solid var(--linea)}
+.info .fila b{display:block}
+.info .ico{flex:none;width:34px;height:34px;border-radius:10px;background:var(--rosa2);color:var(--magenta);display:grid;place-items:center;font-size:18px}
+.pie-link{display:block;margin:26px auto 0;background:none;border:0;color:var(--suave);font-weight:600;font-size:13px;text-decoration:underline}
+
+/* ── panel del personal ── */
+.barra-sup{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.barra-sup h1{flex:1;margin:0;font-size:20px;font-weight:900;line-height:1.1}
+.barra-sup h1 small{display:block;font-size:12px;font-weight:700;color:var(--magenta);letter-spacing:1px;text-transform:uppercase}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stat{background:#fff;border-radius:14px;padding:10px 6px;text-align:center;border:1px solid var(--linea)}
+.stat b{display:block;font-size:22px;font-weight:900}
+.stat span{font-size:11px;font-weight:700;color:var(--suave);line-height:1.1;display:block}
+.stat.destaca b{color:var(--magenta)}
+.buscador{display:flex;gap:8px;margin-bottom:10px}
+.buscador .caja{flex:1;position:relative}
+.buscador .caja svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--suave)}
+.buscador input{padding-left:40px}
+.filtros{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto}
+.chip{border:2px solid var(--linea);background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+.chip.activo{background:var(--navy);border-color:var(--navy);color:#fff}
+.lista{display:grid;gap:8px}
+.cli{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--linea);border-radius:16px;padding:12px 14px;text-align:left;width:100%;transition:border-color .15s,transform .08s}
+.cli:hover{border-color:var(--rosa)}
+.cli:active{transform:scale(.99)}
+.avatar{flex:none;width:42px;height:42px;border-radius:50%;background:var(--rosa2);color:var(--magenta);display:grid;place-items:center;font-weight:900;font-size:17px}
+.cli .datos{flex:1;min-width:0}
+.cli .nom{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cli .tel{font-size:13px;color:var(--suave);font-weight:600}
+.puntos{display:flex;gap:3px;margin-top:5px}
+.puntos i{width:9px;height:9px;border-radius:50%;background:var(--rosa2);border:1px solid var(--rosa)}
+.puntos i.on{background:var(--magenta);border-color:var(--magenta)}
+.puntos i.oro{width:12px;border-radius:5px}
+.puntos i.oro.on{background:var(--dorado);border-color:#E0A800}
+.cuenta{font-weight:900;font-size:15px;color:var(--navy);flex:none}
+.etiqueta{flex:none;font-size:12px;font-weight:800;background:var(--dorado);color:var(--navy);border-radius:999px;padding:5px 9px}
+.vacio{text-align:center;color:var(--suave);padding:30px 10px;font-weight:600}
+.aviso{background:#FFF4D6;border:1px solid #F5D98A;color:#7A5700;border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;margin-bottom:12px}
+
+/* ── diálogos ── */
+dialog{border:0;padding:0;border-radius:24px;max-width:440px;width:calc(100% - 20px);background:var(--crema);color:var(--texto);box-shadow:0 30px 80px -20px rgba(14,31,77,.6);max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgba(14,31,77,.45);backdrop-filter:blur(2px)}
+dialog[open]{animation:sube .22s ease}
+@keyframes sube{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.dlg{padding:18px 18px 20px}
+.dlg-cab{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.dlg-cab h2{flex:1;margin:0;font-size:20px;font-weight:900}
+.acciones{display:grid;gap:10px;margin-top:16px}
+.acciones-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.det-nombre{font-weight:900;font-size:22px;margin:14px 0 2px}
+.det-datos{color:var(--suave);font-weight:600;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.det-nota{background:#fff;border:1px dashed var(--linea);border-radius:12px;padding:8px 12px;margin-top:10px;font-size:14px}
+.qr{background:#fff;border-radius:18px;padding:14px;width:min(260px,80%);margin:0 auto;box-shadow:var(--sombra)}
+.qr svg{display:block;width:100%;height:auto}
+.link{word-break:break-all;font-size:13px;color:var(--suave);text-align:center;margin:12px 0 0;font-weight:600}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:55dvh;overflow:auto}
+.hist li{display:flex;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;border:1px solid var(--linea);font-size:14px}
+.hist li b{flex:1}
+.hist .cuando{color:var(--suave);font-size:12.5px;font-weight:600;text-align:right}
+.hist .tipo{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:15px}
+.casilla{display:flex;gap:10px;align-items:center;font-weight:700;margin:4px 0 12px}
+.casilla input{width:20px;height:20px;accent-color:var(--magenta)}
+
+/* ── avisos flotantes ── */
+.toast{position:fixed;left:12px;right:12px;margin:0 auto;width:fit-content;bottom:calc(18px + env(safe-area-inset-bottom));background:var(--navy);color:#fff;border-radius:14px;padding:12px 14px 12px 16px;display:flex;align-items:center;gap:14px;font-weight:700;box-shadow:0 14px 30px -10px rgba(0,0,0,.5);z-index:100;animation:sube .2s ease}
+.toast span{flex:1}
+.toast button{flex:none;background:transparent;border:0;color:var(--dorado);font-weight:900;padding:4px}
+.sin-red{position:fixed;top:0;left:0;right:0;background:#B42318;color:#fff;text-align:center;font-weight:700;font-size:13px;padding:6px calc(10px + env(safe-area-inset-right)) 6px;z-index:90}
+.girando{animation:gira .9s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="sin-red" class="sin-red" hidden>Sin conexión · reintentando…</div>
+<main class="envoltura">
+
+  <!-- Portada -->
+  <section id="v-portada" class="vista" hidden>
+    <img class="logo" src="img/logo.png" alt="Tacos ALV" style="margin-top:28px;width:190px">
+    <h1 class="titulo">Tarjeta de sellos</h1>
+    <span class="subrayado"></span>
+    <div class="panel centro" style="margin-top:28px">
+      <p style="font-weight:800;font-size:18px;margin:0 0 6px">¿Eres cliente?</p>
+      <p class="suave" style="margin:0">Pide tu tarjeta de lealtad en caja y escanea tu código QR para ver tus sellos.</p>
+    </div>
+    <button class="btn btn-sec btn-ancho" style="margin-top:14px" data-ir="login">Soy del personal</button>
+  </section>
+
+  <!-- Sin configurar -->
+  <section id="v-config" class="vista" hidden>
+    <img class="logo" src="img/logo.png" alt="Tacos ALV" style="margin-top:28px">
+    <div class="panel" style="margin-top:24px">
+      <p style="font-weight:800;margin-top:0">Falta conectar la base de datos</p>
+      <p class="suave" style="margin-bottom:0">Escribe <code>SUPABASE_URL</code> y <code>SUPABASE_KEY</code> en <code>config.js</code> (ver README).</p>
+    </div>
+  </section>
+
+  <!-- Entrada del personal -->
+  <section id="v-login" class="vista" hidden>
+    <img class="logo" src="img/logo.png" alt="Tacos ALV" style="margin-top:20px">
+    <h1 class="titulo">Personal</h1>
+    <span class="subrayado"></span>
+    <form id="f-login" class="panel" style="margin-top:26px" autocomplete="off">
+      <label class="campo"><span>Clave del personal</span>
+        <input class="txt" id="login-clave" type="password" autocomplete="current-password" required></label>
+      <div class="error" id="login-error"></div>
+      <button class="btn btn-pri btn-ancho" id="login-btn">Entrar</button>
+    </form>
+    <button class="pie-link" id="login-volver">Volver</button>
+  </section>
+
+  <!-- Panel del personal -->
+  <section id="v-personal" class="vista" hidden>
+    <div class="barra-sup">
+      <img class="logo-chico" src="img/logo.png" alt="">
+      <h1><small>Tarjeta de sellos</small>Clientes frecuentes</h1>
+      <button class="btn-icono" id="btn-recargar" title="Actualizar" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+      <button class="btn-icono" id="btn-ajustes" title="Ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="st-clientes">0</b><span>clientes</span></div>
+      <div class="stat"><b id="st-sellos">0</b><span>sellos hoy</span></div>
+      <div class="stat"><b id="st-canjes">0</b><span>premios hoy</span></div>
+      <div class="stat destaca"><b id="st-listos">0</b><span>premio listo</span></div>
+    </div>
+    <div class="buscador">
+      <div class="caja">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="txt" id="buscar" type="search" placeholder="Buscar nombre o teléfono" autocomplete="off" enterkeyhint="search">
+      </div>
+      <button class="btn btn-pri" id="btn-nuevo" title="Nuevo cliente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Nuevo</span></button>
+    </div>
+    <div class="filtros">
+      <button class="chip activo" data-filtro="todos">Todos</button>
+      <button class="chip" data-filtro="listos">🎁 Premio listo</button>
+      <button class="chip" data-filtro="hoy">Sellados hoy</button>
+    </div>
+    <div id="lista" class="lista"></div>
+  </section>
+
+  <!-- Vista del cliente -->
+  <section id="v-cliente" class="vista" hidden>
+    <img class="logo" src="img/logo.png" alt="Tacos ALV" style="width:130px">
+    <div id="cl-contenido"></div>
+  </section>
+</main>
+
+<!-- Detalle del cliente -->
+<dialog id="d-cliente"><div class="dlg">
+  <div class="dlg-cab"><h2>Tarjeta</h2><button class="btn-icono" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div id="det-tarjeta"></div>
+  <div class="det-nombre" id="det-nombre"></div>
+  <div class="det-datos" id="det-datos"></div>
+  <div class="det-nota" id="det-nota" hidden></div>
+  <div class="acciones">
+    <button class="btn btn-pri btn-grande" id="det-sellar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Agregar sello</button>
+    <button class="btn btn-oro btn-grande" id="det-canjear" hidden>🎁 Entregar premio</button>
+    <div class="acciones-2">
+      <button class="btn btn-sec" id="det-compartir">Compartir tarjeta</button>
+      <button class="btn btn-sec" id="det-quitar">Quitar sello</button>
+      <button class="btn btn-sec" id="det-historial">Historial</button>
+      <button class="btn btn-sec" id="det-editar">Editar</button>
+    </div>
+  </div>
+</div></dialog>
+
+<!-- Alta / edición -->
+<dialog id="d-form"><form class="dlg" id="f-cliente" autocomplete="off">
+  <div class="dlg-cab"><h2 id="form-titulo">Nuevo cliente</h2><button type="button" class="btn-icono" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <label class="campo"><span>Nombre</span><input class="txt" id="form-nombre" maxlength="80" required autocapitalize="words"></label>
+  <label class="campo"><span>Teléfono (WhatsApp)</span><input class="txt" id="form-tel" type="tel" inputmode="tel" maxlength="20" placeholder="10 dígitos"><small>Sirve para encontrarlo rápido y enviarle su tarjeta. Opcional.</small></label>
+  <label class="campo"><span>Nota</span><textarea class="txt" id="form-nota" maxlength="300" placeholder="Opcional"></textarea></label>
+  <label class="casilla" id="form-sello-fila"><input type="checkbox" id="form-sello" checked> Darle su primer sello ahora</label>
+  <div class="error" id="form-error"></div>
+  <button class="btn btn-pri btn-ancho" id="form-guardar">Guardar</button>
+  <button type="button" class="btn btn-peligro btn-ancho" id="form-borrar" style="margin-top:10px" hidden>Borrar cliente</button>
+</form></dialog>
+
+<!-- Compartir -->
+<dialog id="d-compartir"><div class="dlg">
+  <div class="dlg-cab"><h2>Tarjeta de <span id="comp-nombre"></span></h2><button class="btn-icono" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <p class="centro suave" style="margin:0 0 14px;font-weight:600">El cliente escanea este código con la cámara de su celular para ver sus sellos.</p>
+  <div class="qr" id="comp-qr"></div>
+  <p class="link" id="comp-link"></p>
+  <div class="acciones">
+    <a class="btn btn-pri" id="comp-wa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+    <div class="acciones-2">
+      <button class="btn btn-sec" id="comp-copiar">Copiar link</button>
+      <button class="btn btn-sec" id="comp-nuevo">Link nuevo</button>
+    </div>
+  </div>
+</div></dialog>
+
+<!-- Historial -->
+<dialog id="d-historial"><div class="dlg">
+  <div class="dlg-cab"><h2>Historial</h2><button class="btn-icono" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <ul class="hist" id="hist-lista"></ul>
+</div></dialog>
+
+<!-- Ajustes -->
+<dialog id="d-ajustes"><form class="dlg" id="f-clave" autocomplete="off">
+  <div class="dlg-cab"><h2>Ajustes</h2><button type="button" class="btn-icono" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <p style="font-weight:800;margin:0 0 10px">Cambiar la clave del personal</p>
+  <label class="campo"><span>Clave nueva</span><input class="txt" id="clave-nueva" type="password" minlength="8" autocomplete="new-password" required><small>Mínimo 8 caracteres. Los demás dispositivos tendrán que volver a entrar.</small></label>
+  <label class="campo"><span>Repetir clave nueva</span><input class="txt" id="clave-rep" type="password" minlength="8" autocomplete="new-password" required></label>
+  <div class="error" id="clave-error"></div>
+  <button class="btn btn-navy btn-ancho">Cambiar clave</button>
+  <button type="button" class="btn btn-peligro btn-ancho" id="btn-salir" style="margin-top:18px">Cerrar sesión en este dispositivo</button>
+</form></dialog>
+
+<!-- Confirmación -->
+<dialog id="d-confirmar"><div class="dlg">
+  <h2 id="conf-titulo" style="margin:4px 0 8px;font-weight:900;font-size:20px"></h2>
+  <p id="conf-texto" class="suave" style="margin:0;font-weight:600"></p>
+  <div class="acciones-2" style="margin-top:18px">
+    <button class="btn btn-sec" id="conf-no">Cancelar</button>
+    <button class="btn btn-pri" id="conf-si">Sí</button>
+  </div>
+</div></dialog>
+
+<script>
+'use strict';
+const C = window.CONFIG, META = C.META || 8;
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LS_CLAVE = 'alv_clave', LS_TARJETA = 'alv_tarjeta';
+
+const TACO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 35a19 19 0 0 1 38 0z" fill="#FFE2A8" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/><path d="M8 27c3 1 4-3 7-2s3-4 6-3 4-3 7-1 5-1 7 2 4 2 5 4" fill="none" stroke="#2E9E4F" stroke-width="3.2" stroke-linecap="round"/><path d="M17 31v-2M23 32v-3M29 31v-2M35 32v-2M20 27.5v-1M26 28v-1.5M32 28v-1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const ESTRELLA = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+
+// ── Supabase ──
+async function rpc(fn, args) {
+  const r = await fetch(C.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, {
+    method: 'POST',
+    headers: { apikey: C.SUPABASE_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(args)
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  red(true);
+  return r.json();
+}
+function red(ok) { $('#sin-red').hidden = ok; }
+async function llamar(fn, args) {
+  try { return await rpc(fn, args); }
+  catch (e) { red(false); throw e; }
+}
+
+// ── utilidades ──
+const soloDigitos = s => String(s || '').replace(/\D/g, '');
+function telBonito(t) {
+  if (!t) return '';
+  if (t.length === 10) return t.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
+  if (t.length === 12 && t.startsWith('52')) return '+52 ' + telBonito(t.slice(2));
+  return t;
+}
+const sinAcentos = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const fmtFecha = new Intl.DateTimeFormat('es-MX', { timeZone: C.ZONA, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+const fmtDia = new Intl.DateTimeFormat('en-CA', { timeZone: C.ZONA });
+const esHoy = iso => iso && fmtDia.format(new Date(iso)) === fmtDia.format(new Date());
+function haceCuanto(iso) {
+  const min = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (min < 1) return 'hace un momento';
+  if (min < 60) return `hace ${min} min`;
+  const h = Math.round(min / 60);
+  return h < 24 ? `hace ${h} h` : fmtFecha.format(new Date(iso));
+}
+function base() { return location.origin + location.pathname.replace(/index\.html$/, ''); }
+function linkTarjeta(token) { return base() + '?t=' + encodeURIComponent(token); }
+
+let toastTimer;
+function toast(texto, accion, fnAccion) {
+  $$('.toast').forEach(t => t.remove());
+  clearTimeout(toastTimer);
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `<span>${esc(texto)}</span>` + (accion ? `<button>${esc(accion)}</button>` : '');
+  if (accion) t.querySelector('button').onclick = () => { t.remove(); fnAccion(); };
+  document.body.appendChild(t);
+  toastTimer = setTimeout(() => t.remove(), accion ? 6000 : 3000);
+}
+function confirmar(titulo, texto, si = 'Sí') {
+  return new Promise(res => {
+    const d = $('#d-confirmar');
+    $('#conf-titulo').textContent = titulo; $('#conf-texto').textContent = texto; $('#conf-si').textContent = si;
+    const fin = v => { d.close(); res(v); };
+    $('#conf-si').onclick = () => fin(true);
+    $('#conf-no').onclick = () => fin(false);
+    d.oncancel = e => { e.preventDefault(); fin(false); };
+    d.showModal();
+  });
+}
+function mostrar(id) {
+  $$('main > section').forEach(s => s.hidden = s.id !== id);
+  window.scrollTo(0, 0);
+}
+$$('[data-cerrar]').forEach(b => b.onclick = () => b.closest('dialog').close());
+$$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+async function ocupado(btn, fn) {
+  if (btn.disabled) return;
+  btn.disabled = true;
+  try { return await fn(); } finally { btn.disabled = false; }
+}
+
+// ── tarjeta (mismo diseño que la tarjeta impresa) ──
+function tarjetaHTML(sellos, nuevo = 0) {
+  let circulos = '';
+  for (let i = 1; i <= META; i++) {
+    const lleno = i <= sellos, cl = 'sello' + (lleno ? ' lleno' : '') + (i === nuevo ? ' nuevo' : '');
+    if (i < META) circulos += `<div class="${cl}" aria-label="Sello ${i}${lleno ? ' (sellado)' : ''}">${lleno ? TACO : `<span class="num">${i}</span>`}</div>`;
+    else circulos += `<div class="${cl} premio"><span class="estrella">${ESTRELLA}</span>${lleno ? '¡Ganaste!<br>' : ''}${esc(C.PREMIO)}</div>`;
+  }
+  const pie = (C.PIE || []).map(esc).map(p => `<span>${p}</span>`).join('<i>|</i>');
+  return `<div class="tarjeta">
+    <div class="t-top"><img src="img/logo.png" alt=""><b>${esc(C.NEGOCIO)}</b>
+      <div class="t-cont"><small>SELLOS</small><strong>${Math.min(sellos, META)}/${META}</strong></div></div>
+    <div class="t-mid">
+      <div class="t-lema"><span class="v1">Visita</span><span class="v2">Frecuente</span><span class="v3">ALV</span><em>${esc(C.LEMA)}</em></div>
+      <div class="t-sellos">${circulos}</div>
+    </div>
+    <div class="t-pie">${pie}</div>
+  </div>`;
+}
+
+// ══════════════ VISTA DEL CLIENTE ══════════════
+let clToken = null, clSellos = null, clTimer = null;
+async function abrirCliente(token) {
+  clToken = token; clSellos = null;
+  mostrar('v-cliente');
+  manifiestoCliente(token);
+  $('#cl-contenido').innerHTML = '<p class="centro suave" style="margin-top:40px;font-weight:700">Cargando tu tarjeta…</p>';
+  await cargarCliente();
+  clearInterval(clTimer);
+  clTimer = setInterval(() => { if (!document.hidden) cargarCliente(); }, 15000);
+}
+async function cargarCliente() {
+  let r;
+  try { r = await llamar('cliente_tarjeta', { p_token: clToken }); }
+  catch { if (clSellos === null) $('#cl-contenido').innerHTML = '<div class="panel centro" style="margin-top:24px"><b>No hay conexión.</b><p class="suave">Revisa tu internet; reintentamos solos.</p></div>'; return; }
+  if (!r.ok) {
+    if (localStorage.getItem(LS_TARJETA) === clToken) localStorage.removeItem(LS_TARJETA);
+    clearInterval(clTimer);
+    $('#cl-contenido').innerHTML = `<div class="panel centro" style="margin-top:24px"><p style="font-weight:800;font-size:18px;margin-top:0">Esta tarjeta ya no es válida</p><p class="suave" style="margin-bottom:0">Pide en caja que te compartan tu tarjeta de nuevo.</p></div>${pieCliente()}`;
+    enlazarPieCliente();
+    return;
+  }
+  if (r.sellos === clSellos) return;
+  const nuevo = clSellos !== null && r.sellos > clSellos ? r.sellos : 0;
+  if (nuevo && navigator.vibrate) navigator.vibrate(r.sellos >= META ? [80, 60, 80, 60, 200] : 60);
+  clSellos = r.sellos;
+  pintarCliente(r, nuevo);
+}
+function pintarCliente(r, nuevo) {
+  const falta = META - r.sellos, listo = falta <= 0;
+  let estado;
+  if (listo) {
+    const colores = ['#F7C431', '#D6145F', '#FFFFFF', '#F9ACCC', '#6B1C6E'];
+    const confeti = Array.from({ length: 22 }, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${colores[i % 5]};animation-delay:${(i % 7) * -0.37}s;animation-duration:${2.2 + (i % 4) * .35}s"></i>`).join('');
+    estado = `<div class="ganado"><div class="confeti">${confeti}</div><div style="font-size:38px">🎉</div><h2>¡Premio <span>desbloqueado!</span></h2><p>Muestra esta pantalla en caja para recibir tu <b>${esc(C.PREMIO.toLowerCase())}</b>.</p></div>`;
+  } else {
+    estado = `<div class="estado">${r.sellos === 0 ? 'Tu tarjeta está lista. ¡Empieza a juntar sellos!' : `Te ${falta === 1 ? 'falta' : 'faltan'} <b>${falta} ${falta === 1 ? 'sello' : 'sellos'}</b> para tu ${esc(C.PREMIO.toLowerCase())}`}<div class="barra"><div style="width:${r.sellos / META * 100}%"></div></div></div>`;
+  }
+  $('#cl-contenido').innerHTML = `
+    <div class="saludo">¡Hola, ${esc(r.nombre)}!</div>
+    ${tarjetaHTML(r.sellos, nuevo)}
+    ${estado}
+    <div class="info">
+      <div class="fila"><span class="ico">🌮</span><div><b>¿Cómo funciona?</b><span class="suave">Recibe 1 sello en cada visita. Al juntar ${META}, ganas ${esc(C.PREMIO.toLowerCase())}.</span></div></div>
+      ${r.premios > 0 ? `<div class="fila"><span class="ico">🏆</span><div><b>${r.premios} ${r.premios === 1 ? 'premio ganado' : 'premios ganados'}</b><span class="suave">¡Gracias por ser cliente frecuente!</span></div></div>` : ''}
+      ${r.ultimo_sello ? `<div class="fila"><span class="ico">🕒</span><div><b>Último sello</b><span class="suave">${esc(fmtFecha.format(new Date(r.ultimo_sello)))}</span></div></div>` : ''}
+      ${guardarHTML()}
+    </div>
+    ${pieCliente()}`;
+  enlazarPieCliente();
+}
+function pieCliente() { return `<button class="pie-link" id="cl-personal">${localStorage.getItem(LS_CLAVE) ? 'Ir al panel del personal' : 'Soy del personal'}</button>`; }
+function enlazarPieCliente() {
+  $('#cl-personal').onclick = () => { clearInterval(clTimer); history.replaceState(null, '', base() + '#personal'); iniciar(); };
+  const g = $('#cl-guardar');
+  if (g) g.onclick = async () => { if (!instalable) return; instalable.prompt(); await instalable.userChoice; instalable = null; g.closest('.fila').remove(); };
+}
+// Guardar la tarjeta en la pantalla de inicio
+let instalable = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalable = e; if (clSellos !== null && !$('#cl-guardar')) { const p = $('#cl-contenido .info'); if (p) { p.insertAdjacentHTML('beforeend', guardarHTML()); enlazarPieCliente(); } } });
+function guardarHTML() {
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return '';
+  if (instalable) return `<div class="fila"><span class="ico">📲</span><div style="flex:1"><b>Guarda tu tarjeta</b><span class="suave">Tenla a un toque en tu pantalla de inicio.</span></div><button class="btn btn-pri" id="cl-guardar" style="padding:10px 14px;font-size:14px">Guardar</button></div>`;
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent)) return `<div class="fila"><span class="ico">📲</span><div><b>Guarda tu tarjeta</b><span class="suave">Toca <b>Compartir</b> y luego <b>Agregar a inicio</b>.</span></div></div>`;
+  return '';
+}
+// Al instalar desde la tarjeta, la app abre directo en la tarjeta del cliente.
+function manifiestoCliente(token) {
+  const m = {
+    name: 'Mi tarjeta Tacos ALV', short_name: 'Tacos ALV', lang: 'es-MX', display: 'standalone',
+    start_url: linkTarjeta(token), scope: base(), id: base() + '?tarjeta',
+    background_color: '#FFF8F0', theme_color: '#D6145F',
+    icons: [192, 512].map(s => ({ src: base() + `img/icono-${s}.png`, sizes: `${s}x${s}`, type: 'image/png', purpose: 'any' }))
+  };
+  $('#manifiesto').href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(m));
+}
+
+// ══════════════ PERSONAL ══════════════
+let clave = localStorage.getItem(LS_CLAVE) || '';
+let clientes = [], hoy = { sellos: 0, canjes: 0 }, filtro = 'todos', actual = null, pTimer = null;
+
+$('#login-volver').onclick = () => { history.replaceState(null, '', base()); iniciar(); };
+$$('[data-ir="login"]').forEach(b => b.onclick = () => { history.replaceState(null, '', base() + '#personal'); iniciar(); });
+$('#f-login').onsubmit = e => {
+  e.preventDefault();
+  ocupado($('#login-btn'), async () => {
+    const k = $('#login-clave').value;
+    $('#login-error').textContent = '';
+    try {
+      const r = await llamar('personal_entrar', { p_clave: k });
+      if (!r.ok) { $('#login-error').textContent = 'Clave incorrecta.'; return; }
+      clave = k; localStorage.setItem(LS_CLAVE, k); $('#login-clave').value = '';
+      abrirPersonal();
+    } catch { $('#login-error').textContent = 'No hay conexión. Intenta de nuevo.'; }
+  });
+};
+function claveInvalida() {
+  clave = ''; localStorage.removeItem(LS_CLAVE); clearInterval(pTimer);
+  $$('dialog[open]').forEach(d => d.close());
+  mostrar('v-login');
+  $('#login-error').textContent = 'La clave cambió o ya no es válida. Vuelve a entrar.';
+}
+const MENSAJES = {
+  repetido: 'Ya hay un cliente con ese teléfono.', telefono: 'El teléfono debe tener de 7 a 15 dígitos.',
+  nombre: 'Escribe el nombre.', completa: `La tarjeta ya tiene ${META} sellos: primero entrega el premio.`,
+  incompleta: `Aún no junta los ${META} sellos.`, vacia: 'La tarjeta no tiene sellos que quitar.',
+  no_existe: 'Ese cliente ya no existe.', corta: 'La clave debe tener mínimo 8 caracteres.'
+};
+// Llama a una función del personal y maneja los errores comunes. Devuelve la respuesta solo si ok.
+async function op(fn, args, campoError) {
+  let r;
+  try { r = await llamar(fn, { p_clave: clave, ...args }); }
+  catch { const m = 'No hay conexión. No se guardó; intenta de nuevo.'; campoError ? campoError.textContent = m : toast(m); return null; }
+  if (r.ok) return r;
+  if (r.error === 'clave') { claveInvalida(); return null; }
+  const m = MENSAJES[r.error] || 'No se pudo completar.';
+  campoError ? campoError.textContent = m : toast(m);
+  if (r.cliente) ponerCliente(r.cliente);
+  return null;
+}
+
+async function abrirPersonal() {
+  mostrar('v-personal');
+  pintarLista();
+  await cargarClientes();
+  clearInterval(pTimer);
+  pTimer = setInterval(() => { if (!document.hidden && !$$('dialog[open]').length) cargarClientes(); }, 20000);
+}
+async function cargarClientes() {
+  const ico = $('#btn-recargar svg'); ico.classList.add('girando');
+  try {
+    const r = await op('personal_clientes', {});
+    if (!r) return;
+    clientes = r.clientes; hoy = r.hoy;
+    pintarLista();
+  } finally { ico.classList.remove('girando'); }
+}
+function ponerCliente(c) {
+  const i = clientes.findIndex(x => x.id === c.id);
+  if (i >= 0) clientes[i] = c; else clientes.unshift(c);
+  if (actual && actual.id === c.id) { actual = c; }
+  pintarLista();
+}
+function pintarLista() {
+  $('#st-clientes').textContent = clientes.length;
+  $('#st-sellos').textContent = Math.max(0, hoy.sellos || 0);
+  $('#st-canjes').textContent = hoy.canjes || 0;
+  $('#st-listos').textContent = clientes.filter(c => c.sellos >= META).length;
+  const q = sinAcentos($('#buscar').value.trim()), qd = soloDigitos(q);
+  let lista = clientes;
+  if (filtro === 'listos') lista = lista.filter(c => c.sellos >= META);
+  if (filtro === 'hoy') lista = lista.filter(c => esHoy(c.ultimo_sello));
+  if (q) lista = lista.filter(c => sinAcentos(c.nombre).includes(q) || (qd.length >= 3 && (c.telefono || '').includes(qd)));
+  if (!lista.length) {
+    $('#lista').innerHTML = `<div class="vacio">${clientes.length ? 'No hay clientes con esa búsqueda.' : 'Aún no hay clientes.<br>Toca <b>Nuevo</b> para registrar el primero.'}</div>`;
+    return;
+  }
+  $('#lista').innerHTML = lista.slice(0, 300).map(c => {
+    let p = '';
+    for (let i = 1; i <= META; i++) p += `<i class="${i <= c.sellos ? 'on' : ''}${i === META ? ' oro' : ''}"></i>`;
+    const ini = (c.nombre.trim()[0] || '?').toUpperCase();
+    return `<button class="cli" data-id="${esc(c.id)}"><span class="avatar">${esc(ini)}</span>
+      <span class="datos"><div class="nom">${esc(c.nombre)}</div><div class="tel">${esc(telBonito(c.telefono)) || '&nbsp;'}</div><div class="puntos">${p}</div></span>
+      ${c.sellos >= META ? '<span class="etiqueta">🎁 Premio</span>' : `<span class="cuenta">${c.sellos}/${META}</span>`}</button>`;
+  }).join('');
+}
+$('#lista').onclick = e => { const b = e.target.closest('.cli'); if (b) abrirDetalle(b.dataset.id); };
+$('#buscar').oninput = pintarLista;
+$$('[data-filtro]').forEach(b => b.onclick = () => { filtro = b.dataset.filtro; $$('[data-filtro]').forEach(x => x.classList.toggle('activo', x === b)); pintarLista(); });
+$('#btn-recargar').onclick = cargarClientes;
+
+// ── detalle ──
+function abrirDetalle(id, nuevo = 0) {
+  actual = clientes.find(c => c.id === id);
+  if (!actual) return;
+  pintarDetalle(nuevo);
+  const d = $('#d-cliente');
+  if (!d.open) d.showModal();
+}
+function pintarDetalle(nuevo = 0) {
+  const c = actual;
+  $('#det-tarjeta').innerHTML = tarjetaHTML(c.sellos, nuevo);
+  $('#det-nombre').textContent = c.nombre;
+  const datos = [];
+  if (c.telefono) datos.push('📞 ' + telBonito(c.telefono));
+  datos.push(c.premios ? `🏆 ${c.premios} ${c.premios === 1 ? 'premio' : 'premios'}` : '🏆 Sin premios aún');
+  if (c.ultimo_sello) datos.push('Último sello ' + haceCuanto(c.ultimo_sello));
+  $('#det-datos').innerHTML = datos.map(d => `<span>${esc(d)}</span>`).join('');
+  $('#det-nota').hidden = !c.nota; $('#det-nota').textContent = c.nota || '';
+  const listo = c.sellos >= META;
+  $('#det-sellar').hidden = listo; $('#det-canjear').hidden = !listo;
+  $('#det-quitar').disabled = c.sellos === 0;
+}
+async function sellar(c) {
+  const r = await op('personal_sellar', { p_id: c.id });
+  if (!r) return;
+  ponerCliente(r.cliente); hoy.sellos = (hoy.sellos || 0) + 1; pintarLista();
+  if (actual && actual.id === r.cliente.id && $('#d-cliente').open) pintarDetalle(r.cliente.sellos);
+  if (navigator.vibrate) navigator.vibrate(40);
+  const n = r.cliente.sellos;
+  toast(n >= META ? `¡${r.cliente.nombre} completó su tarjeta! 🎁` : `Sello ${n}/${META} para ${r.cliente.nombre}`, 'Deshacer', () => quitar(r.cliente, true));
+}
+async function quitar(c, deshacer) {
+  const r = await op('personal_quitar', { p_id: c.id });
+  if (!r) return;
+  ponerCliente(r.cliente); hoy.sellos = (hoy.sellos || 0) - 1; pintarLista();
+  if (actual && actual.id === r.cliente.id && $('#d-cliente').open) pintarDetalle();
+  toast(deshacer ? 'Sello deshecho' : `Se quitó un sello · ${r.cliente.sellos}/${META}`);
+}
+$('#det-sellar').onclick = () => ocupado($('#det-sellar'), async () => {
+  const c = actual;
+  if (c.ultimo_sello && Date.now() - new Date(c.ultimo_sello) < 3 * 3600e3) {
+    if (!await confirmar('¿Otro sello?', `${c.nombre} ya recibió un sello ${haceCuanto(c.ultimo_sello)}. ¿Agregar otro?`, 'Agregar')) return;
+  }
+  await sellar(c);
+});
+$('#det-quitar').onclick = () => ocupado($('#det-quitar'), async () => {
+  if (!await confirmar('¿Quitar un sello?', `Se quitará un sello a ${actual.nombre}. Úsalo solo para corregir un error.`, 'Quitar')) return;
+  await quitar(actual);
+});
+$('#det-canjear').onclick = () => ocupado($('#det-canjear'), async () => {
+  const c = actual;
+  if (!await confirmar('¿Entregar premio?', `${c.nombre} recibe su ${C.PREMIO.toLowerCase()}. La tarjeta vuelve a empezar en 0.`, 'Entregar')) return;
+  const r = await op('personal_canjear', { p_id: c.id });
+  if (!r) return;
+  ponerCliente(r.cliente); hoy.canjes = (hoy.canjes || 0) + 1; pintarLista();
+  pintarDetalle();
+  toast(`🎉 Premio entregado a ${r.cliente.nombre}`);
+});
+$('#det-editar').onclick = () => abrirForm(actual);
+$('#det-compartir').onclick = () => abrirCompartir(actual);
+$('#det-historial').onclick = async () => {
+  const c = actual;
+  $('#hist-lista').innerHTML = '<li class="suave">Cargando…</li>';
+  $('#d-historial').showModal();
+  const r = await op('personal_historial', { p_id: c.id });
+  if (!r) { $('#d-historial').close(); return; }
+  const T = { alta: ['✨', 'Registro', '#EAF2FF'], sello: ['🌮', 'Sello', '#FCE4EE'], quitar: ['↩️', 'Sello quitado', '#F1F1F4'], canje: ['🎁', 'Premio entregado', '#FFF2C7'] };
+  $('#hist-lista').innerHTML = r.movimientos.length ? r.movimientos.map(m => {
+    const [ico, txt, bg] = T[m.tipo] || ['•', m.tipo, '#fff'];
+    return `<li><span class="tipo" style="background:${bg}">${ico}</span><b>${txt}${m.tipo === 'sello' || m.tipo === 'quitar' ? ` <span class="suave">· ${m.sellos}/${META}</span>` : ''}</b><span class="cuando">${esc(fmtFecha.format(new Date(m.ts)))}</span></li>`;
+  }).join('') : '<li class="suave">Sin movimientos.</li>';
+};
+
+// ── alta / edición ──
+let editando = null;
+$('#btn-nuevo').onclick = () => abrirForm(null);
+function abrirForm(c) {
+  editando = c;
+  $('#form-titulo').textContent = c ? 'Editar cliente' : 'Nuevo cliente';
+  $('#form-nombre').value = c ? c.nombre : '';
+  const q = $('#buscar').value.trim();
+  $('#form-tel').value = c ? (c.telefono || '') : (soloDigitos(q).length >= 7 && soloDigitos(q) === q.replace(/[\s-]/g, '') ? soloDigitos(q) : '');
+  if (!c && !$('#form-tel').value && q && !soloDigitos(q)) $('#form-nombre').value = q;
+  $('#form-nota').value = c ? (c.nota || '') : '';
+  $('#form-sello-fila').hidden = !!c; $('#form-sello').checked = true;
+  $('#form-borrar').hidden = !c;
+  $('#form-error').textContent = '';
+  $('#d-form').showModal();
+  setTimeout(() => $('#form-nombre').focus(), 50);
+}
+$('#f-cliente').onsubmit = e => {
+  e.preventDefault();
+  ocupado($('#form-guardar'), async () => {
+    $('#form-error').textContent = '';
+    const args = { p_nombre: $('#form-nombre').value.trim(), p_telefono: soloDigitos($('#form-tel').value), p_nota: $('#form-nota').value.trim() };
+    if (editando) {
+      const r = await op('personal_editar', { p_id: editando.id, ...args }, $('#form-error'));
+      if (!r) return;
+      ponerCliente(r.cliente); $('#d-form').close();
+      if ($('#d-cliente').open) pintarDetalle();
+      toast('Cambios guardados');
+    } else {
+      const r = await op('personal_alta', args, $('#form-error'));
+      if (!r) return;
+      ponerCliente(r.cliente); $('#d-form').close();
+      $('#buscar').value = ''; pintarLista();
+      abrirDetalle(r.cliente.id);
+      if ($('#form-sello').checked) await sellar(r.cliente);
+      abrirCompartir(actual);
+    }
+  });
+};
+$('#form-borrar').onclick = async () => {
+  const c = editando;
+  if (!await confirmar('¿Borrar cliente?', `Se borrará a ${c.nombre} con sus ${c.sellos} sellos e historial. No se puede deshacer.`, 'Borrar')) return;
+  const r = await op('personal_borrar', { p_id: c.id }, $('#form-error'));
+  if (!r) return;
+  clientes = clientes.filter(x => x.id !== c.id);
+  $('#d-form').close(); $('#d-cliente').close(); pintarLista();
+  toast('Cliente borrado');
+};
+
+// ── compartir ──
+function abrirCompartir(c) {
+  const link = linkTarjeta(c.token);
+  $('#comp-nombre').textContent = c.nombre.split(' ')[0];
+  $('#comp-link').textContent = link;
+  try {
+    const qr = qrcode(0, 'M'); qr.addData(link); qr.make();
+    $('#comp-qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+  } catch { $('#comp-qr').innerHTML = '<p class="suave centro">No se pudo crear el QR.</p>'; }
+  const msg = `¡Hola ${c.nombre.split(' ')[0]}! 🌮 Esta es tu tarjeta de sellos de ${C.NEGOCIO}: ${link}\nJunta ${META} sellos y gana ${C.PREMIO.toLowerCase()}.`;
+  let t = c.telefono || '';
+  if (t.length === 10) t = '52' + t;
+  $('#comp-wa').href = (t ? `https://wa.me/${t}` : 'https://wa.me/') + '?text=' + encodeURIComponent(msg);
+  $('#comp-copiar').onclick = async () => {
+    try { await navigator.clipboard.writeText(link); toast('Link copiado'); }
+    catch { toast('No se pudo copiar; mantén presionado el link para copiarlo.'); }
+  };
+  $('#comp-nuevo').onclick = () => ocupado($('#comp-nuevo'), async () => {
+    if (!await confirmar('¿Crear link nuevo?', 'El link y QR anteriores de este cliente dejarán de funcionar. Úsalo si lo perdió o lo compartió por error.', 'Crear')) return;
+    const r = await op('personal_nuevo_link', { p_id: c.id });
+    if (!r) return;
+    ponerCliente(r.cliente); abrirCompartir(r.cliente); toast('Link nuevo listo');
+  });
+  const d = $('#d-compartir');
+  if (!d.open) d.showModal();
+}
+
+// ── ajustes ──
+$('#btn-ajustes').onclick = () => { $('#f-clave').reset(); $('#clave-error').textContent = ''; $('#d-ajustes').showModal(); };
+$('#f-clave').onsubmit = async e => {
+  e.preventDefault();
+  const a = $('#clave-nueva').value, b = $('#clave-rep').value;
+  if (a !== b) { $('#clave-error').textContent = 'Las claves no coinciden.'; return; }
+  const r = await op('personal_cambiar_clave', { p_nueva: a }, $('#clave-error'));
+  if (!r) return;
+  clave = a; localStorage.setItem(LS_CLAVE, a);
+  $('#d-ajustes').close(); toast('Clave cambiada');
+};
+$('#btn-salir').onclick = async () => {
+  if (!await confirmar('¿Cerrar sesión?', 'Para volver a entrar en este dispositivo se necesitará la clave del personal.', 'Cerrar sesión')) return;
+  clave = ''; localStorage.removeItem(LS_CLAVE); clearInterval(pTimer); clientes = [];
+  $('#d-ajustes').close(); mostrar('v-login');
+};
+
+// ══════════════ INICIO ══════════════
+function iniciar() {
+  clearInterval(clTimer); clearInterval(pTimer);
+  if (!C.SUPABASE_URL || !C.SUPABASE_KEY) { mostrar('v-config'); return; }
+  const p = new URLSearchParams(location.search);
+  const t = p.get('t');
+  if (t) { localStorage.setItem(LS_TARJETA, t); return abrirCliente(t); }
+  if (location.hash === '#personal' || clave) {
+    $('#manifiesto').href = 'manifest.webmanifest';
+    return clave ? abrirPersonal() : mostrar('v-login');
+  }
+  const guardada = localStorage.getItem(LS_TARJETA);
+  if (guardada) return abrirCliente(guardada);
+  mostrar('v-portada');
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if (!$('#v-cliente').hidden && clToken) cargarCliente();
+  if (!$('#v-personal').hidden && !$$('dialog[open]').length) cargarClientes();
+});
+window.addEventListener('online', () => red(true));
+iniciar();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
