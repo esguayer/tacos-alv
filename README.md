@@ -30,6 +30,7 @@ cada visita suma un sello y al juntar **8 sellos** el cliente desbloquea su prem
    - **Implementar** → Google pide permisos ("Revisar permisos" → elegir la cuenta → *Configuración avanzada* → *Ir a …* → *Permitir*).
    - Copia la **URL de la aplicación web** (termina en `/exec`).
 5. Vuelve a la hoja y recárgala: aparece el menú **Tacos ALV → Crear o cambiar la clave del personal**. Crea la clave (mínimo 8 caracteres). Esto también crea las pestañas *Clientes* y *Movimientos*.
+   Si el menú no aparece, créala desde el editor: escribe la clave en `CLAVE_INICIAL`, ejecuta la función `configurar` y luego borra la clave del código.
 6. Pega la URL en `config.js` → `API_URL`, sube `VERSION` en `sw.js` y publica (GitHub Pages, rama `main`).
 
 > Si después cambias `Codigo.gs`: **Implementar → Administrar implementaciones → ✏️ → Versión: nueva → Implementar**. Así la URL no cambia.

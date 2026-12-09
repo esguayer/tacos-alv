@@ -17,7 +17,34 @@ const TITULOS = ['ID', 'Token (link secreto)', 'Nombre', 'Teléfono', 'Nota', 'S
 const FECHAS = ['ultimo_sello', 'creado', 'actualizado'];
 const TIPOS = { alta: 'Alta', sello: 'Sello', quitar: 'Sello quitado', canje: 'Premio entregado' };
 
-// ───────────── Menú en la hoja ─────────────
+// ───────────── Configuración inicial ─────────────
+// Para crear o cambiar la clave desde este editor:
+//   1) escribe la clave entre las comillas de CLAVE_INICIAL y guarda (💾);
+//   2) arriba elige la función "configurar" y presiona ▶ Ejecutar;
+//   3) BORRA la clave de CLAVE_INICIAL y guarda otra vez.
+const CLAVE_INICIAL = '';
+
+function configurar() {
+  if (CLAVE_INICIAL.length < 8) throw new Error('Escribe en CLAVE_INICIAL una clave de mínimo 8 caracteres, guarda y vuelve a ejecutar.');
+  guardarClave(CLAVE_INICIAL);
+  hojaClientes(); hojaMov();
+  console.log('Listo: clave guardada. Los datos están en esta hoja: ' + libro().getUrl());
+  console.log('Ahora borra la clave de CLAVE_INICIAL y guarda.');
+}
+
+// La hoja de datos: la hoja donde está pegado este código o, si el código está aparte,
+// una hoja "Tacos ALV · Sellos" que se crea una sola vez y se recuerda.
+function libro() {
+  const ss = SpreadsheetApp.getActive();
+  if (ss) return ss;
+  const p = PropertiesService.getScriptProperties(), id = p.getProperty('hoja_id');
+  if (id) return SpreadsheetApp.openById(id);
+  const nuevo = SpreadsheetApp.create('Tacos ALV · Sellos');
+  p.setProperty('hoja_id', nuevo.getId());
+  return nuevo;
+}
+
+// ───────────── Menú en la hoja (solo si el código está dentro de la hoja) ─────────────
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Tacos ALV')
@@ -209,7 +236,7 @@ function claveOk(k) {
 // ───────────── Hojas ─────────────
 
 function hojaClientes() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = libro();
   let h = ss.getSheetByName(H_CLIENTES);
   if (!h) {
     h = ss.insertSheet(H_CLIENTES, 0);
@@ -223,7 +250,7 @@ function hojaClientes() {
   return h;
 }
 function hojaMov() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = libro();
   let h = ss.getSheetByName(H_MOV);
   if (!h) {
     h = ss.insertSheet(H_MOV);
