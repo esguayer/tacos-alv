@@ -1,6 +1,6 @@
 // Tacos ALV · guarda la app para que abra rápido y sin internet. Siempre intenta primero la versión más nueva.
 // Al cambiar cualquier archivo, sube el número de VERSION.
-const VERSION = 'tacos-alv-2';
+const VERSION = 'tacos-alv-3';
 const ARCHIVOS = ['./', './index.html', './config.js', './manifest.webmanifest', './vendor/qrcode.js',
   './img/logo.png', './img/icono-64.png', './img/icono-180.png', './img/icono-192.png', './img/icono-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS))); self.skipWaiting(); });
