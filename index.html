@@ -215,7 +215,7 @@ dialog[open]{animation:sube .22s ease}
     <img class="logo" src="img/logo.png" alt="Tacos ALV" style="margin-top:28px">
     <div class="panel" style="margin-top:24px">
       <p style="font-weight:800;margin-top:0">Falta conectar la base de datos</p>
-      <p class="suave" style="margin-bottom:0">Escribe <code>SUPABASE_URL</code> y <code>SUPABASE_KEY</code> en <code>config.js</code> (ver README).</p>
+      <p class="suave" style="margin-bottom:0">Escribe <code>API_URL</code> en <code>config.js</code> (ver README).</p>
     </div>
   </section>
 
@@ -353,12 +353,13 @@ const LS_CLAVE = 'alv_clave', LS_TARJETA = 'alv_tarjeta';
 const TACO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 35a19 19 0 0 1 38 0z" fill="#FFE2A8" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/><path d="M8 27c3 1 4-3 7-2s3-4 6-3 4-3 7-1 5-1 7 2 4 2 5 4" fill="none" stroke="#2E9E4F" stroke-width="3.2" stroke-linecap="round"/><path d="M17 31v-2M23 32v-3M29 31v-2M35 32v-2M20 27.5v-1M26 28v-1.5M32 28v-1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const ESTRELLA = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
 
-// ── Supabase ──
+// ── Servidor (Google Apps Script sobre la hoja de cálculo) ──
+// Se manda como text/plain para que el navegador no haga una consulta previa (CORS) que Apps Script no acepta.
 async function rpc(fn, args) {
-  const r = await fetch(C.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, {
+  const r = await fetch(C.API_URL, {
     method: 'POST',
-    headers: { apikey: C.SUPABASE_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify(args)
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ fn, args })
   });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   red(true);
@@ -455,7 +456,7 @@ async function abrirCliente(token) {
   $('#cl-contenido').innerHTML = '<p class="centro suave" style="margin-top:40px;font-weight:700">Cargando tu tarjeta…</p>';
   await cargarCliente();
   clearInterval(clTimer);
-  clTimer = setInterval(() => { if (!document.hidden) cargarCliente(); }, 15000);
+  clTimer = setInterval(() => { if (!document.hidden) cargarCliente(); }, 30000);
 }
 async function cargarCliente() {
   let r;
@@ -536,6 +537,7 @@ $('#f-login').onsubmit = e => {
     $('#login-error').textContent = '';
     try {
       const r = await llamar('personal_entrar', { p_clave: k });
+      if (r.error === 'sin_clave') { $('#login-error').textContent = 'Aún no hay clave del personal. Créala en la hoja: menú Tacos ALV → Crear o cambiar la clave del personal.'; return; }
       if (!r.ok) { $('#login-error').textContent = 'Clave incorrecta.'; return; }
       clave = k; localStorage.setItem(LS_CLAVE, k); $('#login-clave').value = '';
       abrirPersonal();
@@ -552,7 +554,8 @@ const MENSAJES = {
   repetido: 'Ya hay un cliente con ese teléfono.', telefono: 'El teléfono debe tener de 7 a 15 dígitos.',
   nombre: 'Escribe el nombre.', completa: `La tarjeta ya tiene ${META} sellos: primero entrega el premio.`,
   incompleta: `Aún no junta los ${META} sellos.`, vacia: 'La tarjeta no tiene sellos que quitar.',
-  no_existe: 'Ese cliente ya no existe.', corta: 'La clave debe tener mínimo 8 caracteres.'
+  no_existe: 'Ese cliente ya no existe.', corta: 'La clave debe tener mínimo 8 caracteres.',
+  ocupado: 'El servidor está ocupado; intenta de nuevo.', servidor: 'Error en el servidor; intenta de nuevo.'
 };
 // Llama a una función del personal y maneja los errores comunes. Devuelve la respuesta solo si ok.
 async function op(fn, args, campoError) {
@@ -572,7 +575,7 @@ async function abrirPersonal() {
   pintarLista();
   await cargarClientes();
   clearInterval(pTimer);
-  pTimer = setInterval(() => { if (!document.hidden && !$$('dialog[open]').length) cargarClientes(); }, 20000);
+  pTimer = setInterval(() => { if (!document.hidden && !$$('dialog[open]').length) cargarClientes(); }, 45000);
 }
 async function cargarClientes() {
   const ico = $('#btn-recargar svg'); ico.classList.add('girando');
@@ -731,7 +734,7 @@ $('#f-cliente').onsubmit = e => {
 };
 $('#form-borrar').onclick = async () => {
   const c = editando;
-  if (!await confirmar('¿Borrar cliente?', `Se borrará a ${c.nombre} con sus ${c.sellos} sellos e historial. No se puede deshacer.`, 'Borrar')) return;
+  if (!await confirmar('¿Borrar cliente?', `Se borrará a ${c.nombre} con sus ${c.sellos} sellos. No se puede deshacer.`, 'Borrar')) return;
   const r = await op('personal_borrar', { p_id: c.id }, $('#form-error'));
   if (!r) return;
   clientes = clientes.filter(x => x.id !== c.id);
@@ -786,7 +789,7 @@ $('#btn-salir').onclick = async () => {
 // ══════════════ INICIO ══════════════
 function iniciar() {
   clearInterval(clTimer); clearInterval(pTimer);
-  if (!C.SUPABASE_URL || !C.SUPABASE_KEY) { mostrar('v-config'); return; }
+  if (!C.API_URL) { mostrar('v-config'); return; }
   const p = new URLSearchParams(location.search);
   const t = p.get('t');
   if (t) { localStorage.setItem(LS_TARJETA, t); return abrirCliente(t); }
